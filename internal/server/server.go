@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"git.knut.univention.de/univention/dev/projects/authorization-engine/guardian/go/rolemapper"
 	"github.com/cloudflare/certinel/fswatcher"
 	"github.com/gorilla/mux"
 	grpc_logging "github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/logging"
@@ -364,6 +365,11 @@ func (s *Server) mkGRPCServer(log *zap.Logger, core *CoreComponents) (*grpc.Serv
 		return nil, fmt.Errorf("failed to create audit unary interceptor: %w", err)
 	}
 
+	guardianRolesInterceptor, err := rolemapper.UnaryServerInterceptor()
+	if err != nil {
+		return nil, fmt.Errorf("failed to create guardianRoles unary interceptor: %w", err)
+	}
+
 	opts := []grpc.ServerOption{
 		grpc.ChainStreamInterceptor(
 			grpc_recovery.StreamServerInterceptor(),
@@ -375,6 +381,7 @@ func (s *Server) mkGRPCServer(log *zap.Logger, core *CoreComponents) (*grpc.Serv
 		grpc.ChainUnaryInterceptor(
 			grpc_recovery.UnaryServerInterceptor(),
 			telemetryInt.UnaryServerInterceptor(),
+			guardianRolesInterceptor,
 			grpc_validator.UnaryServerInterceptor(validator.Validator),
 			RequestMetadataUnaryServerInterceptor,
 			auditInterceptor,

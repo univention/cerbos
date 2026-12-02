@@ -289,3 +289,9 @@ require (
 exclude google.golang.org/grpc/stats/opentelemetry v0.0.0-20240907200651-3ffb98b2c93a
 
 replace buf.build/go/protovalidate => github.com/cerbos/protovalidate-go v0.0.0-20260615200145-16b6d024eb17
+
+// Dependencies of the Univention patches. Keep them in this block of their own, so that a rebase
+// doesn't conflict with upstream's changes to the blocks above; go mod tidy merges them back.
+require git.knut.univention.de/univention/dev/projects/authorization-engine/guardian/go/rolemapper v0.0.0-00010101000000-000000000000
+
+replace git.knut.univention.de/univention/dev/projects/authorization-engine/guardian/go/rolemapper => ../go/rolemapper
